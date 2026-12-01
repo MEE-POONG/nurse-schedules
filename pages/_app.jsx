@@ -16,8 +16,8 @@ function MyApp({ Component, pageProps }) {
         <Layout>
           <Component {...pageProps} />
         </Layout>
+        <PwaController />
       </Auth>
-      <PwaController />
       {/* แจ้งผลการทำงานทุกหน้าในที่เดียว — แทน alert() ของเบราว์เซอร์ */}
       <ToastContainer newestOnTop limit={3} />
     </Provider>
