@@ -387,6 +387,27 @@ export default function ScheduleBoard({ month, year }) {
         onRemove={removeUserFromMonth}
         removingUserId={removingUserId}
       />
+      <ConfirmDialog
+        open={!!pendingRemove}
+        busy={!!removingUserId}
+        danger
+        title="ถอดชื่อออกจากตารางเดือนนี้?"
+        message={pendingRemove ? `${nameOf(pendingRemove)} · เดือน${monthTH} ${yearTH}` : ""}
+        details={
+          pendingRemove
+            ? [
+                (pendingRemove.Duty || []).length > 0
+                  ? `เวรที่บันทึกไว้ ${(pendingRemove.Duty || []).length} รายการของเดือนนี้จะถูกลบทั้งหมด`
+                  : "เดือนนี้ยังไม่มีเวรที่บันทึกไว้",
+                "บัญชีผู้ใช้และเวรของเดือนอื่นไม่ได้รับผลกระทบ",
+                "เพิ่มกลับเข้าตารางได้ด้วยปุ่ม จัดคนขึ้นเวร",
+              ]
+            : []
+        }
+        confirmLabel="ถอดออกจากตาราง"
+        onConfirm={confirmRemoveUser}
+        onClose={() => setPendingRemove(null)}
+      />
     </div>
   );
 }
@@ -540,28 +561,6 @@ function DayView({ users, days, selectedDay, setSelectedDay, ref0, isWeekend, is
           );
         })()}
       </div>
-
-      <ConfirmDialog
-        open={!!pendingRemove}
-        busy={!!removingUserId}
-        danger
-        title="ถอดชื่อออกจากตารางเดือนนี้?"
-        message={pendingRemove ? `${nameOf(pendingRemove)} · เดือน${monthTH} ${yearTH}` : ""}
-        details={
-          pendingRemove
-            ? [
-                (pendingRemove.Duty || []).length > 0
-                  ? `เวรที่บันทึกไว้ ${(pendingRemove.Duty || []).length} รายการของเดือนนี้จะถูกลบทั้งหมด`
-                  : "เดือนนี้ยังไม่มีเวรที่บันทึกไว้",
-                "บัญชีผู้ใช้และเวรของเดือนอื่นไม่ได้รับผลกระทบ",
-                "เพิ่มกลับเข้าตารางได้ด้วยปุ่ม จัดคนขึ้นเวร",
-              ]
-            : []
-        }
-        confirmLabel="ถอดออกจากตาราง"
-        onConfirm={confirmRemoveUser}
-        onClose={() => setPendingRemove(null)}
-      />
     </div>
   );
 }
