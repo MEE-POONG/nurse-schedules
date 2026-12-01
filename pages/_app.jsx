@@ -25,19 +25,15 @@ function MyApp({ Component, pageProps }) {
 }
 
 
-// ด่านตรวจสิทธิ์ฝั่งเบราว์เซอร์
-// คุกกี้อ่านได้เฉพาะฝั่งเบราว์เซอร์ ถ้าตัดสินใจตั้งแต่ตอน render ครั้งแรก
-// ฝั่งเซิร์ฟเวอร์จะเรนเดอร์หน้าล็อกอินเสมอแล้วไม่ตรงกับฝั่งเบราว์เซอร์ (hydration mismatch)
-// ผลคือคนที่ล็อกอินแล้วเห็นหน้าล็อกอินแวบหนึ่งทุกครั้งที่โหลดหน้า
-// จึงรอให้ mount ก่อนค่อยตัดสิน ระหว่างนั้นแสดงหน้าจอว่างที่ตรงกันทั้งสองฝั่ง
+// รอให้ mount ก่อนอ่านคุกกี้ เพื่อให้ HTML รอบแรกตรงกันทั้งสองฝั่ง
 function Auth({ children }) {
-  const [state, setState] = useState("checking");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setState(authProvider.check().authenticated ? "in" : "out");
+    setMounted(true);
   }, []);
 
-  if (state === "checking") {
+  if (!mounted) {
     return (
       <div className="flex justify-center items-center min-h-screen bg-white" aria-busy="true">
         <span className="w-8 h-8 rounded-full border-2 border-teal-600 animate-spin border-t-transparent" />
@@ -46,7 +42,7 @@ function Auth({ children }) {
     );
   }
 
-  if (state === "out") return <SignIn />;
+  if (!authProvider.check().authenticated) return <SignIn />;
 
   return <>{children}</>;
 }

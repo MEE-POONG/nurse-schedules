@@ -1,34 +1,37 @@
 import LoadingComponent from "@/components/LoadingComponent";
-import { useRouter } from "next/router";
 import { useState } from "react";
 import { TbHeartbeat, TbLogin, TbLock, TbUser } from "react-icons/tb";
 import { authProvider } from "src/authProvider";
 import { notifyError, notifyWarn } from "@/components/ui/notify";
 
 function SignIn() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  const onSubmit = async (x) => {
-    x.preventDefault();
-    const username = x.target.username.value;
-    const password = x.target.password.value;
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    const { username, password } = Object.fromEntries(new FormData(event.currentTarget));
     if (!username || !password) {
       notifyWarn("กรอกชื่อผู้ใช้และรหัสผ่านให้ครบก่อนเข้าสู่ระบบ");
       return;
     }
     setLoading(true);
-    const auth = await authProvider.login({ username, password });
-    if (auth.success === false) {
-      // authProvider ส่งข้อความอังกฤษ ("Invalid username or password") จึงไม่ส่งต่อให้ผู้ใช้ตรงๆ
-      notifyError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง");
+    try {
+      const auth = await authProvider.login({ username, password });
+      if (!auth.success) {
+        notifyError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง");
+        return;
+      }
+      if (!authProvider.check().authenticated) {
+        notifyError("บันทึกการเข้าสู่ระบบไม่ได้ กรุณาเปิดใช้คุกกี้สำหรับเว็บไซต์นี้แล้วลองใหม่");
+        return;
+      }
+      // โหลดหน้าใหม่หลังบันทึกคุกกี้ แม้ฟอร์มจะเปิดอยู่ที่หน้าแรกแล้ว
+      window.location.replace(auth.redirectTo);
+    } catch {
+      notifyError("เข้าสู่ระบบไม่ได้ชั่วคราว กรุณาลองใหม่อีกครั้ง");
+    } finally {
       setLoading(false);
-      return;
     }
-    x.target.username.value = "";
-    x.target.password.value = "";
-    router.push(auth.redirectTo);
-    setLoading(false);
   };
 
   const inputCls =
@@ -63,7 +66,7 @@ function SignIn() {
                 <TbLock size={18} className="absolute left-4 top-1/2 text-gray-400 -translate-y-1/2" />
                 <input id="password" name="password" type="password" placeholder="รหัสผ่าน" autoComplete="current-password" className={inputCls} />
               </div>
-              <button type="submit" className="gap-2 py-3 w-full btn-brand">
+              <button type="submit" disabled={loading} className="gap-2 py-3 w-full btn-brand">
                 <TbLogin size={18} /> เข้าสู่ระบบ
               </button>
             </form>
